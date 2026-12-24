@@ -24,6 +24,7 @@ img{width:120px;height:120px}a{display:inline-block;margin-top:18px;padding:14px
 var APP='https://script.google.com/macros/s/AKfycby7aBlXPgl0yjqsXtM_uKz2ECKqQV62bklbni1P9gDG5E34tLZlos9hOikwwRGZrE0G/exec';
 // כשמוסיפים למסך הבית צריך להישאר בדף כמה שניות, ולכן ?add=1 עוצר את ההעברה
 if(location.search.indexOf('add=1')<0)location.replace(APP);
+  else history.replaceState(null,'',location.pathname);
 </script>
 </body>
 </html>
