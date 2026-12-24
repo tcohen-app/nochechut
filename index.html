@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נוכחות</title>
+<meta name="theme-color" content="#1f2933">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="נוכחות">
+<style>
+body{margin:0;font:18px Arial,sans-serif;background:#fff;color:#1f2933;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+img{width:120px;height:120px}a{display:inline-block;margin-top:18px;padding:14px 28px;background:#f5c518;color:#1f2933;border-radius:10px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-192.png" alt="">
+<p>פותח את דיווח הנוכחות...</p>
+<a id="go" href="https://script.google.com/macros/s/AKfycby7aBlXPgl0yjqsXtM_uKz2ECKqQV62bklbni1P9gDG5E34tLZlos9hOikwwRGZrE0G/exec">כניסה לדיווח</a>
+</main>
+<script>
+var APP='https://script.google.com/macros/s/AKfycby7aBlXPgl0yjqsXtM_uKz2ECKqQV62bklbni1P9gDG5E34tLZlos9hOikwwRGZrE0G/exec';
+// כשמוסיפים למסך הבית צריך להישאר בדף כמה שניות, ולכן ?add=1 עוצר את ההעברה
+if(location.search.indexOf('add=1')<0)location.replace(APP);
+</script>
+</body>
+</html>
