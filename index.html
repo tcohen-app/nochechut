@@ -2,29 +2,49 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <title>נוכחות</title>
-<meta name="theme-color" content="#1f2933">
+<meta name="theme-color" content="#1D2522">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="נוכחות">
 <style>
-body{margin:0;font:18px Arial,sans-serif;background:#fff;color:#1f2933;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
-img{width:120px;height:120px}a{display:inline-block;margin-top:18px;padding:14px 28px;background:#f5c518;color:#1f2933;border-radius:10px;font-weight:700;text-decoration:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#EBEEEA;color:#1D2522;font:18px Arial,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#EBEEEA;opacity:0}
+.on iframe{opacity:1}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.on main{display:none}
+.slow main{z-index:2}
+img{width:120px;height:120px;border-radius:50%}
+#help{display:none}.slow #help{display:block}
+a,button{display:block;box-sizing:border-box;width:240px;margin:12px auto 0;padding:14px;border-radius:12px;font:700 18px Arial,sans-serif;text-decoration:none;color:#1D2522;background:#FFC629;border:0}
+button{background:#fff;border:1.5px solid #1D2522}
 </style>
 </head>
 <body>
 <main>
 <img src="icon-192.png" alt="">
-<p>פותח את דיווח הנוכחות...</p>
-<a id="go" href="https://script.google.com/macros/s/AKfycby7aBlXPgl0yjqsXtM_uKz2ECKqQV62bklbni1P9gDG5E34tLZlos9hOikwwRGZrE0G/exec">כניסה לדיווח</a>
+<p id="t" role="status">פותח את דיווח הנוכחות...</p>
+<div id="help"><button id="again" type="button">לנסות שוב</button><a href="https://script.google.com/macros/s/AKfycby7aBlXPgl0yjqsXtM_uKz2ECKqQV62bklbni1P9gDG5E34tLZlos9hOikwwRGZrE0G/exec">כניסה ישירה</a></div>
 </main>
+<iframe id="app" title="דיווח נוכחות" allow="geolocation *"></iframe>
 <script>
-var APP='https://script.google.com/macros/s/AKfycby7aBlXPgl0yjqsXtM_uKz2ECKqQV62bklbni1P9gDG5E34tLZlos9hOikwwRGZrE0G/exec';
-// כשמוסיפים למסך הבית צריך להישאר בדף כמה שניות, ולכן ?add=1 עוצר את ההעברה
-if(location.search.indexOf('add=1')<0)location.replace(APP);
-  else history.replaceState(null,'',location.pathname);
+var APP='https://script.google.com/macros/s/AKfycby7aBlXPgl0yjqsXtM_uKz2ECKqQV62bklbni1P9gDG5E34tLZlos9hOikwwRGZrE0G/exec',FROM=/^https:\/\/[\w-]+\.googleusercontent\.com$/;
+var f=document.getElementById('app'),b=document.body,timer;
+// הקישור להוספה למסך הבית מגיע עם ?add=1. מנקים, כדי שהאייקון יישמר עם כתובת נקייה
+if(location.search)history.replaceState(null,'',location.pathname);
+function open_(){clearTimeout(timer);b.className='';document.getElementById('t').textContent='פותח את דיווח הנוכחות...';f.src=APP+'?t='+Date.now();
+ timer=setTimeout(function(){b.className='slow';document.getElementById('t').textContent='הפתיחה מתעכבת. בודקים שיש קליטה ומנסים שוב.';},15000);}
+window.addEventListener('message',function(e){if(!FROM.test(e.origin))return;
+ if(e.data==='nochechut-ready'){clearTimeout(timer);b.className='on';e.source.postMessage('nochechut-shell',e.origin);}
+ if(e.data==='nochechut-reload')open_();});
+document.getElementById('again').onclick=open_;
+// אחרי סיבוב מסך, מקלדת או חזרה מאפליקציה אחרת: מחשבים מחדש את אזור המגע של החלון, כדי שהגלילה תעבוד בכל המסך
+var nt;function nudge(){clearTimeout(nt);nt=setTimeout(function(){f.style.height='calc(100% - 1px)';requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.height='';});});},250);}
+window.addEventListener('resize',nudge);if(window.visualViewport)visualViewport.addEventListener('resize',nudge);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)nudge();});
+open_();
 </script>
 </body>
 </html>
