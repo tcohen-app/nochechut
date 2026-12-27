@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
 <title>נוכחות</title>
 <meta name="theme-color" content="#1D2522">
 <link rel="manifest" href="manifest.webmanifest">
@@ -30,21 +30,47 @@ button{background:#fff;border:1.5px solid #1D2522}
 </main>
 <iframe id="app" title="דיווח נוכחות" allow="geolocation *"></iframe>
 <script>
+/* דף השער. קוד האפליקציה נשמר בטלפון ועולה מיד; גוגל מקבלת רק פניות של נתונים.
+   אין כאן נתונים, קודים או שמות. אם הדרך המהירה לא אפשרית, האפליקציה נפתחת כמו קודם, דרך גוגל. */
 var APP='https://script.google.com/macros/s/AKfycby7aBlXPgl0yjqsXtM_uKz2ECKqQV62bklbni1P9gDG5E34tLZlos9hOikwwRGZrE0G/exec',FROM=/^https:\/\/[\w-]+\.googleusercontent\.com$/;
-var f=document.getElementById('app'),b=document.body,timer;
-// הקישור להוספה למסך הבית מגיע עם ?add=1. מנקים, כדי שהאייקון יישמר עם כתובת נקייה
+var f=document.getElementById('app'),b=document.body,timer,KEEP=['nt','nq','nd','npc','nv','nu'];
+function st(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return v;}catch(e){return null;}}
 if(location.search)history.replaceState(null,'',location.pathname);
+if('serviceWorker' in navigator)try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
+/* פניה אחת לשרת. תשובה שאינה נתונים = הדלת המהירה לא פתוחה בפריסה, וחוזרים לדרך הקודמת */
+function post(o,ok,fail){var done=false;fetch(APP,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.text();}).then(function(t){var r;try{r=JSON.parse(t,function(k,v){return v===null&&k!==''?undefined:v;});}catch(e){done=true;fail();return slow(3600000);}
+  if(!r||typeof r!=='object'){done=true;fail();return;}done=true;st('nbad',null);ok(r);}).catch(function(e){if(done){if(window.console)console.error(e);return;}fail();probe();});}
+/* נכשל בלי תשובה: או שאין קליטה, או שהדלת המהירה סגורה. בודקים אם גוגל עצמה זמינה */
+var probing=false;
+function probe(){if(probing||!navigator.onLine)return;probing=true;fetch(APP+'?p='+Date.now(),{mode:'no-cors',credentials:'omit'}).then(function(){probing=false;var n=+(st('nbad')||0)+1;st('nbad',String(n));if(n>=3)slow(3600000);},function(){probing=false;});}
+function slow(ms){if(!window.NAPI)return;st('nslow',String(Date.now()+ms));st('nbad',null);location.reload();}
+/* הורדת קוד האפליקציה ושמירתו. הגרסה נלקחת מתוך הקוד עצמו */
+function getApp(done){post({a:'app'},function(r){var x=r.ok&&r.data&&r.data.html,m=x&&x.match(/var VER='(\d+)'/);if(!m||x.indexOf('NAPI')<0||x.slice(-20).indexOf('</html>')<0)return done&&done(false);st('napp',x);st('nappv',m[1]);done&&done(st('napp')===x);},function(){done&&done(false);});}
+function start(code){
+ var run=+(st('nrun')||0);st('nrun',String(run+1));
+ var asked=0;
+ window.NAPI={post:post,ok:function(){st('nrun','0');},
+  update:function(v){if(asked||v===st('nappv'))return;asked=1;getApp();},
+  reload:function(v){var t=setTimeout(go,8000);function go(){clearTimeout(t);go=function(){};location.reload();}if(v&&v!==st('nappv'))getApp(function(){go();});else go();}};
+ code=code.replace('<head>','<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1D2522"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="נוכחות"><style>html,body{overscroll-behavior-y:none}</style>');
+ document.open();document.write(code);document.close();}
+/* הדרך הקודמת: האפליקציה בתוך חלון של גוגל. בינתיים מורידים את הקוד, והפתיחה הבאה תהיה מהירה */
 function open_(){clearTimeout(timer);b.className='';document.getElementById('t').textContent='פותח את דיווח הנוכחות...';f.src=APP+'?t='+Date.now();
  timer=setTimeout(function(){b.className='slow';document.getElementById('t').textContent='הפתיחה מתעכבת. בודקים שיש קליטה ומנסים שוב.';},15000);}
-window.addEventListener('message',function(e){if(!FROM.test(e.origin))return;
- if(e.data==='nochechut-ready'){clearTimeout(timer);b.className='on';e.source.postMessage('nochechut-shell',e.origin);}
- if(e.data==='nochechut-reload')open_();});
-document.getElementById('again').onclick=open_;
-// אחרי סיבוב מסך, מקלדת או חזרה מאפליקציה אחרת: מחשבים מחדש את אזור המגע של החלון, כדי שהגלילה תעבוד בכל המסך
-var nt;function nudge(){clearTimeout(nt);nt=setTimeout(function(){f.style.height='calc(100% - 1px)';requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.height='';});});},250);}
-window.addEventListener('resize',nudge);if(window.visualViewport)visualViewport.addEventListener('resize',nudge);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)nudge();});
-open_();
+function classic(){var got=false;
+ window.addEventListener('message',function(e){if(!FROM.test(e.origin))return;var d=e.data;
+  if(d==='nochechut-ready'){clearTimeout(timer);b.className='on';e.source.postMessage('nochechut-shell',e.origin);if(!got){got=true;setTimeout(function(){getApp();},1500);}}
+  if(d==='nochechut-reload')location.reload();
+  if(d&&d.nochechut==='store'&&KEEP.indexOf(d.k)>=0&&!st('nfast'))st(d.k,typeof d.v==='string'?d.v:null);});
+ document.getElementById('again').onclick=open_;
+ var nt;function nudge(){clearTimeout(nt);nt=setTimeout(function(){f.style.height='calc(100% - 1px)';requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.height='';});});},250);}
+ window.addEventListener('resize',nudge);if(window.visualViewport)visualViewport.addEventListener('resize',nudge);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)nudge();});
+ open_();}
+(function(){var code=st('napp'),ok=code&&window.fetch&&window.top===window&&+(st('nslow')||0)<Date.now();
+ if(ok&&+(st('nrun')||0)>=2){st('napp',null);st('nappv',null);st('nrun','0');ok=false;} // הקוד השמור לא עלה פעמיים: מורידים אותו מחדש
+ if(!ok)return classic();
+ st('nfast','1');function go(){start(code);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0);});else go();})(); // מחליפים את הדף רק אחרי שהוא נקרא עד הסוף
 </script>
 </body>
 </html>
